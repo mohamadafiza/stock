@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Nanopods Stock</title>
+  <title>Nanopods Stock – Simple Copy</title>
   <style>
     * {
       box-sizing: border-box;
@@ -31,7 +31,7 @@
       margin: 0 auto;
     }
 
-    /* === SUMMARY PANEL === */
+    /* === SUMMARY PANEL (still useful for quick view, but no longer needed for copy) === */
     .summary {
       background: #1e293b;
       color: #fff;
@@ -222,7 +222,7 @@
   <h2>🔥 Nanopods Stock</h2>
   <div class="subtitle">Masukkan kuantiti pada setiap flavor</div>
 
-  <!-- LIVE SUMMARY -->
+  <!-- LIVE SUMMARY (optional, but still helpful) -->
   <div class="summary">
     <h3>📊 Ringkasan Stok</h3>
     <div class="summary-row">
@@ -310,7 +310,7 @@
 <script>
   const PRICES = { 1: 58, 2: 54, 3: 50 };
 
-  // Update summary on every input change
+  // Update summary (still shown, but copy ignores it)
   function updateSummary() {
     const totals = { 1: { qty: 0, price: 0 }, 2: { qty: 0, price: 0 }, 3: { qty: 0, price: 0 } };
 
@@ -339,13 +339,10 @@
     input.addEventListener('input', updateSummary);
   });
 
+  // === SIMPLE COPY: ONLY FLAVOR LINES PER TIER, NO TOTALS, NO PRICES ===
   function copyToClipboard() {
     const inputs = document.querySelectorAll('input[type="number"]');
-    const tierData = {
-      1: { name: 'TIER 1 (RM58)', items: [], qty: 0, price: 0 },
-      2: { name: 'TIER 2 (RM54)', items: [], qty: 0, price: 0 },
-      3: { name: 'TIER 3 (RM50)', items: [], qty: 0, price: 0 }
-    };
+    const tierItems = { 1: [], 2: [], 3: [] };
 
     inputs.forEach(input => {
       const qty = parseInt(input.value) || 0;
@@ -353,37 +350,37 @@
       const tier = parseInt(input.getAttribute('data-tier'));
 
       if (qty > 0) {
-        tierData[tier].items.push(`${flavor} - ${qty}`);
-        tierData[tier].qty += qty;
-        tierData[tier].price += qty * PRICES[tier];
+        tierItems[tier].push(`${flavor} - ${qty}`);
       }
     });
 
-    const grandQty = tierData[1].qty + tierData[2].qty + tierData[3].qty;
-    const grandPrice = tierData[1].price + tierData[2].price + tierData[3].price;
-
-    if (grandQty === 0) {
+    const totalItems = tierItems[1].length + tierItems[2].length + tierItems[3].length;
+    if (totalItems === 0) {
       showToast('⚠️ Tiada stok dimasukkan', '#f59e0b');
       return;
     }
 
-    let text = '*NANOPODS STOCK*\n';
-    text += '━━━━━━━━━━━━━━━\n\n';
+    // Build the exact simple format you requested
+    let text = '*Nanopods*\n';
+    if (tierItems[1].length > 0) {
+      text += '*Tier 1*\n';
+      tierItems[1].forEach(line => { text += `${line}\n`; });
+      text += '\n';
+    }
+    if (tierItems[2].length > 0) {
+      text += '*Tier 2*\n';
+      tierItems[2].forEach(line => { text += `${line}\n`; });
+      text += '\n';
+    }
+    if (tierItems[3].length > 0) {
+      text += '*Tier 3*\n';
+      tierItems[3].forEach(line => { text += `${line}\n`; });
+    }
 
-    [1, 2, 3].forEach(t => {
-      if (tierData[t].qty > 0) {
-        text += `*${tierData[t].name}*\n`;
-        tierData[t].items.forEach(item => {
-          text += `• ${item}\n`;
-        });
-        text += `Subtotal: ${tierData[t].qty} pod | RM${tierData[t].price.toFixed(2)}\n\n`;
-      }
-    });
+    // Trim trailing newlines for a clean look (keep one if needed)
+    text = text.trim();
 
-    text += '━━━━━━━━━━━━━━━\n';
-    text += `*💰 TOTAL: ${grandQty} pod*\n`;
-    text += `*💵 RM${grandPrice.toFixed(2)}*`;
-
+    // Copy to clipboard
     navigator.clipboard.writeText(text).then(() => {
       const resultDiv = document.getElementById('result');
       resultDiv.textContent = text;
@@ -392,7 +389,7 @@
 
       setTimeout(() => {
         resultDiv.style.display = 'none';
-      }, 10000);
+      }, 8000);
     }).catch(err => {
       alert("Gagal copy: " + err);
     });
