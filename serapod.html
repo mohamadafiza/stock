@@ -13,7 +13,7 @@
       background: #f5f5f5;
       margin: 0;
       padding: 15px;
-      padding-top: 90px;
+      padding-top: 110px;
       color: #222;
     }
     h2 {
@@ -29,7 +29,7 @@
       margin: 0 auto;
     }
 
-    /* ===== STICKY TOTAL BAR ===== */
+    /* ===== STICKY TOTAL BAR (dengan input harga sepunya) ===== */
     .total-bar {
       position: fixed;
       top: 0;
@@ -38,33 +38,69 @@
       z-index: 100;
       background: linear-gradient(135deg, #1a4b7a 0%, #0d3a60 100%);
       color: white;
-      padding: 12px 18px;
+      padding: 10px 16px;
       box-shadow: 0 4px 14px rgba(0, 40, 80, 0.25);
       display: flex;
-      justify-content: space-around;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
     .total-item {
       text-align: center;
       flex: 1;
-      min-width: 100px;
+      min-width: 80px;
     }
     .total-item .label {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 1px;
       opacity: 0.85;
       margin-bottom: 2px;
     }
     .total-item .value {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: 0.3px;
     }
     .total-item .value.price {
       color: #7ee0a8;
+    }
+    /* input harga sepunya */
+    .price-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .price-field .label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.85;
+    }
+    .price-field input {
+      width: 95px;
+      padding: 7px 6px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      color: #0b1f33;
+      background: #fff;
+    }
+    .price-field input:focus {
+      outline: 2px solid #7ee0a8;
+    }
+    .price-field input::-webkit-outer-spin-button,
+    .price-field input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .price-field input {
+      -moz-appearance: textfield;
     }
 
     .category {
@@ -103,13 +139,7 @@
       padding-right: 4px;
       min-width: 0;
     }
-    .input-group {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    input[type="number"] {
+    input[type="number"].qty-input {
       width: 68px;
       text-align: center;
       padding: 8px 4px;
@@ -120,36 +150,22 @@
       transition: 0.15s;
       font-weight: 500;
       color: #0b1f33;
+      flex-shrink: 0;
     }
-    input[type="number"]:focus {
+    input[type="number"].qty-input:focus {
       outline: none;
       border-color: #3b7cbf;
       box-shadow: 0 0 0 3px rgba(44, 110, 203, 0.15);
     }
-    input[type="number"]::-webkit-outer-spin-button,
-    input[type="number"]::-webkit-inner-spin-button {
+    input[type="number"].qty-input::-webkit-outer-spin-button,
+    input[type="number"].qty-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
-    input[type="number"] {
+    input[type="number"].qty-input {
       -moz-appearance: textfield;
     }
-    .price-input {
-      width: 80px !important;
-      background: #f0f7ff !important;
-    }
-    .price-input::placeholder {
-      color: #9ab;
-      font-size: 0.8rem;
-    }
-    .subtotal {
-      font-size: 0.78rem;
-      color: #0d7a45;
-      font-weight: 600;
-      min-width: 60px;
-      text-align: right;
-      white-space: nowrap;
-    }
+
     .copy-area {
       margin-top: 30px;
       text-align: center;
@@ -199,9 +215,8 @@
     }
     @media (max-width: 400px) {
       .flavor { font-size: 0.85rem; }
-      input[type="number"] { width: 58px; font-size: 14px; }
-      .price-input { width: 68px !important; }
-      .subtotal { display: none; }
+      input[type="number"].qty-input { width: 58px; font-size: 14px; }
+      .price-field input { width: 80px; font-size: 13px; }
     }
   </style>
 </head>
@@ -213,8 +228,12 @@
     <div class="label">📦 Total Box</div>
     <div class="value" id="totalBox">0</div>
   </div>
+  <div class="price-field">
+    <div class="label">💰 Harga / Box (RM)</div>
+    <input type="number" min="0" step="0.01" placeholder="0.00" id="pricePerBox">
+  </div>
   <div class="total-item">
-    <div class="label">💰 Total Harga</div>
+    <div class="label">💵 Total Harga</div>
     <div class="value price" id="totalPrice">RM 0.00</div>
   </div>
 </div>
@@ -222,160 +241,84 @@
 <div class="container">
   <h2>Cellera</h2>
 
-  <div class="category-wrap" data-category="Cellera Hero">
+  <div class="category-wrap" data-category="Serapod Cellera Hero">
     <div class="category">🦸 Hero Edition</div>
 
     <div class="item">
       <div class="flavor">Lychee Blackcurrant</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Lychee Blackcurrant" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Lychee Blackcurrant" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Strawberry Pudina (Bubblegum)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Pudina (Bubblegum)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Pudina (Bubblegum)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Guava</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Guava" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Guava" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Honeydew</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Honeydew" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Honeydew" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Mango Vanilla (Smoothie)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Mango Vanilla (Smoothie)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Mango Vanilla (Smoothie)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Pudina (Mint)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Pudina (Mint)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Pudina (Mint)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Grape Pudina</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Grape Pudina" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Grape Pudina" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Grape</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Grape" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Grape" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Mango</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Mango" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Mango" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Orange</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Orange" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Orange" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Cranberry Lychee</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Cranberry Lychee" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Cranberry Lychee" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Banana Vanilla</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Banana Vanilla" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Banana Vanilla" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Vanilla Tobacco</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Vanilla Tobacco" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Vanilla Tobacco" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Corn Vanilla (Butterscotch)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Corn Vanilla (Butterscotch)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Corn Vanilla (Butterscotch)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Hazelnut</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Hazelnut" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Hazelnut" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Vanilla Berry (Custard)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Vanilla Berry (Custard)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Vanilla Berry (Custard)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Corn (Oat)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Corn (Oat)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Corn (Oat)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Strawberry Corn (Cheesecake)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Corn (Cheesecake)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Corn (Cheesecake)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Teh</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Teh" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Teh" class="qty-input">
     </div>
   </div>
 
@@ -384,99 +327,51 @@
 
     <div class="item">
       <div class="flavor">Jackfruit</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Jackfruit" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Jackfruit" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Strawberry Mango</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Mango" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Mango" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Jambu</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Jambu" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Jambu" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Anggur</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Anggur" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Anggur" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Mango Peach</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Mango Peach" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Mango Peach" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Mango Blackcurrant</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Mango Blackcurrant" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Mango Blackcurrant" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Strawberry Vanilla</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Vanilla" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Strawberry Vanilla" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Potato (Buttercake)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Potato (Buttercake)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Potato (Buttercake)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Tea</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Tea" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Tea" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Tobacco</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Tobacco" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Tobacco" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Almond Corn (Butterscotch)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Almond Corn (Butterscotch)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Almond Corn (Butterscotch)" class="qty-input">
     </div>
     <div class="item">
       <div class="flavor">Almond (Hazelnut)</div>
-      <div class="input-group">
-        <input type="number" min="0" placeholder="Qty" data-flavor="Almond (Hazelnut)" class="qty-input">
-        <input type="number" min="0" step="0.01" placeholder="RM" class="price-input">
-        <span class="subtotal"></span>
-      </div>
+      <input type="number" min="0" placeholder="Qty" data-flavor="Almond (Hazelnut)" class="qty-input">
     </div>
   </div>
 
@@ -484,94 +379,55 @@
     <button onclick="copyToClipboard()">📋 Copy Stok</button>
     <div id="result"></div>
   </div>
-  <div class="footer-note">✏️ Isi kuantiti & harga (optional), total akan dikira automatik. Stok sifar/kosong diabaikan.</div>
+  <div class="footer-note">✏️ Isi kuantiti setiap flavor & harga sepunya di atas. Total dikira automatik.</div>
 </div>
 
 <script>
 /* ===== AUTO CALCULATE TOTAL ===== */
 function recalcTotals() {
   let totalBox = 0;
-  let totalPrice = 0;
-
-  document.querySelectorAll('.item').forEach(item => {
-    const qtyInput = item.querySelector('.qty-input');
-    const priceInput = item.querySelector('.price-input');
-    const subtotalEl = item.querySelector('.subtotal');
-
-    const qty = parseFloat(qtyInput.value) || 0;
-    const price = parseFloat(priceInput.value) || 0;
-
-    if (qty > 0) {
-      totalBox += qty;
-      if (price > 0) {
-        const sub = qty * price;
-        totalPrice += sub;
-        subtotalEl.textContent = 'RM ' + sub.toFixed(2);
-        subtotalEl.style.display = 'inline';
-      } else {
-        subtotalEl.textContent = '';
-        subtotalEl.style.display = 'none';
-      }
-    } else {
-      subtotalEl.textContent = '';
-      subtotalEl.style.display = 'none';
-    }
+  document.querySelectorAll('.qty-input').forEach(inp => {
+    const qty = parseFloat(inp.value) || 0;
+    if (qty > 0) totalBox += qty;
   });
-
+  const pricePerBox = parseFloat(document.getElementById('pricePerBox').value) || 0;
+  const totalPrice = totalBox * pricePerBox;
   document.getElementById('totalBox').textContent = totalBox;
   document.getElementById('totalPrice').textContent = 'RM ' + totalPrice.toFixed(2);
 }
 
-/* Attach listener to all qty & price inputs */
-document.querySelectorAll('.qty-input, .price-input').forEach(inp => {
+document.querySelectorAll('.qty-input').forEach(inp => {
   inp.addEventListener('input', recalcTotals);
 });
+document.getElementById('pricePerBox').addEventListener('input', recalcTotals);
 
-/* Init on load */
 recalcTotals();
 
-/* ===== COPY FUNCTION ===== */
+/* Helper: buang kurungan & isi dalamnya */
+function cleanFlavorName(name) {
+  return name.replace(/\s*\([^)]*\)/g, '').trim();
+}
+
+/* ===== COPY FUNCTION (SIMPLE) ===== */
 function copyToClipboard() {
   const wraps = document.querySelectorAll('.category-wrap');
   let text = "";
   let hasItem = false;
 
-  let grandBox = 0;
-  let grandPrice = 0;
-
   wraps.forEach(wrap => {
     const catName = wrap.getAttribute('data-category');
-    let catText = "";
-    let catHas = false;
-    let catBox = 0;
-    let catPrice = 0;
-
-    wrap.querySelectorAll('.item').forEach(item => {
-      const qtyInput = item.querySelector('.qty-input');
-      const priceInput = item.querySelector('.price-input');
+    let catLines = [];
+    wrap.querySelectorAll('.qty-input').forEach(qtyInput => {
       const qty = parseFloat(qtyInput.value) || 0;
-      const price = parseFloat(priceInput.value) || 0;
-      const flavor = qtyInput.getAttribute('data-flavor');
-
       if (qty > 0) {
-        let line = `${flavor} - ${qty}`;
-        if (price > 0) {
-          line += ` x RM${price.toFixed(2)} = RM${(qty * price).toFixed(2)}`;
-          catPrice += qty * price;
-          grandPrice += qty * price;
-        }
-        catText += line + "\n";
-        catHas = true;
-        catBox += qty;
-        grandBox += qty;
+        const rawFlavor = qtyInput.getAttribute('data-flavor');
+        const flavor = cleanFlavorName(rawFlavor);
+        catLines.push(`${flavor} - ${qty}`);
       }
     });
-
-    if (catHas) {
-      catText += `\n📦 Subtotal ${catName}: ${catBox} box`;
-      if (catPrice > 0) catText += ` | RM${catPrice.toFixed(2)}`;
-      catText += "\n\n";
-      text += `*${catName}*\n` + catText;
+    if (catLines.length > 0) {
+      text += `*${catName}*\n`;
+      text += catLines.join("\n") + "\n\n";
       hasItem = true;
     }
   });
@@ -579,11 +435,7 @@ function copyToClipboard() {
   if (!hasItem) {
     text = "Tiada stok dimasukkan / semua 0";
   } else {
-    text += `━━━━━━━━━━━━━━━━━━\n`;
-    text += `📦 *TOTAL BOX: ${grandBox}*\n`;
-    if (grandPrice > 0) {
-      text += `💰 *TOTAL HARGA: RM${grandPrice.toFixed(2)}*\n`;
-    }
+    text = text.trimEnd();
   }
 
   navigator.clipboard.writeText(text).then(() => {
