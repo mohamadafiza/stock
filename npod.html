@@ -81,7 +81,7 @@
   <h2>Stok Ncig Pro Cartridge</h2>
   <div class="item"><div class="flavor">Blanc Classic (Tobacco Red)</div><input type="number" min="0" data-flavor="Blanc Classic (Tobacco Red)"></div>
   <div class="item"><div class="flavor">Blanc Premium (Tobacco White)</div><input type="number" min="0" data-flavor="Blanc Premium (Tobacco White)"></div>
-  <div class="item"><div class="flavor">Buttery Toffee (pecan)</div><input type="number" min="0" data-flavor="Buttery Toffee (pecan)"></div>
+  <div class="item"><div class="flavor">Buttery Toffee (Pecan)</div><input type="number" min="0" data-flavor="Buttery Toffee (pecan)"></div>
   <div class="item"><div class="flavor">Desired (Berry)</div><input type="number" min="0" data-flavor="Desired (Berry)"></div>
   <div class="item"><div class="flavor">Guava</div><input type="number" min="0" data-flavor="Guava"></div>
   <div class="item"><div class="flavor">Grape</div><input type="number" min="0" data-flavor="Grape"></div>
@@ -91,10 +91,13 @@
   <div class="item"><div class="flavor">Spearmint (Mint)</div><input type="number" min="0" data-flavor="Spearmint (Mint)"></div>
   <div class="item"><div class="flavor">Strawberry Custard (Strawberry)</div><input type="number" min="0" data-flavor="Strawberry Custard (Strawberry)"></div>
   <div class="item"><div class="flavor">Teh Tarik (Tea)</div><input type="number" min="0" data-flavor="Teh Tarik (Tea)"></div>
+  <div class="item"><div class="flavor">Teh Tarik Ice (Teh)</div><input type="number" min="0" data-flavor="Teh Tarik Ice (Teh)"></div>
   <div class="item"><div class="flavor">Tobacco Dates</div><input type="number" min="0" data-flavor="Tobacco Dates"></div>
   <div class="item"><div class="flavor">Vanilla Custard (Vanilla)</div><input type="number" min="0" data-flavor="Vanilla Custard (Vanilla)"></div>
   <div class="item"><div class="flavor">Watermelon Ice (Watermelon Mint)</div><input type="number" min="0" data-flavor="Watermelon Ice (Watermelon Mint)"></div>
-  
+  <div class="item"><div class="flavor">Xtra Joss Grape (Blueberry)</div><input type="number" min="0" data-flavor="Xtra Joss Grape (Blueberry)"></div>
+  <div class="item"><div class="flavor">Vaitagen (Apple Berry)</div><input type="number" min="0" data-flavor="Vaitagen (Apple Berry)"></div>
+
   <div class="copy-area">
     <button onclick="copyToClipboard()">Copy To Clipboard</button>
     <div id="result"></div>
@@ -102,28 +105,41 @@
 </div>
 
 <script>
+// Helper: tukar format "Outside (Inside)" -> "Inside"
+function swapFlavorName(name) {
+  const match = name.match(/^([^(]*)\(([^)]*)\)/);
+  if (match) {
+    const inside = match[2].trim();
+    return inside;
+  }
+  return name.trim();
+}
+
 function copyToClipboard() {
   const inputs = document.querySelectorAll('input[type="number"]');
   let text = "*Ncig Pro Cartridge*\n";
   let hasItem = false;
+  
   inputs.forEach(input => {
     const qty = input.value.trim();
-    const flavor = input.getAttribute('data-flavor');
-   
+    const rawFlavor = input.getAttribute('data-flavor');
+    const flavor = swapFlavorName(rawFlavor);
+    
     if (qty !== "" && qty !== "0" && !isNaN(qty)) {
       text += `${flavor} - ${qty}\n`;
       hasItem = true;
     }
   });
+  
   if (!hasItem) {
     text = "Tiada stok dimasukkan / semua 0";
   }
-  // Copy ke clipboard
+  
   navigator.clipboard.writeText(text).then(() => {
     const resultDiv = document.getElementById('result');
     resultDiv.textContent = text;
     resultDiv.style.display = 'block';
-   
+    
     setTimeout(() => {
       resultDiv.style.display = 'none';
     }, 8000);
