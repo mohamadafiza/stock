@@ -235,11 +235,14 @@
 </div>
 
 <script>
+  // Helper: remove parentheses and everything inside, trim extra spaces
+  function cleanFlavorName(name) {
+    return name.replace(/\s*\([^)]*\)/g, '').trim();
+  }
+
   function copyToClipboard() {
-    // select all number inputs
     const inputs = document.querySelectorAll('input[type="number"]');
     
-    // Prepare arrays for Kohs and Fuselab sections
     let kohsLines = [];
     let fuselabLines = [];
     
@@ -248,7 +251,7 @@
       const flavorRaw = input.getAttribute('data-flavor');
       const brand = input.getAttribute('data-brand');
       
-      // Check valid quantity: not empty, not "0", valid number, and positive integer (>=1)
+      // Check valid quantity: not empty, not "0", valid positive integer
       let isValid = false;
       let numericQty = 0;
       if (qty !== "" && !isNaN(qty) && qty !== null) {
@@ -259,50 +262,40 @@
       }
       
       if (isValid && flavorRaw) {
-        const line = `${flavorRaw} - ${numericQty}`;
+        const cleanFlavor = cleanFlavorName(flavorRaw);
+        const line = `${cleanFlavor} - ${numericQty}`;
         if (brand === 'kohs') {
           kohsLines.push(line);
         } else if (brand === 'fuselab') {
           fuselabLines.push(line);
-        } else {
-          // fallback (if any without brand, just treat as general but shouldn't happen)
-          // we ignore or push to general but not needed
         }
       }
     });
     
-    // Build final text with exact format: *Boldpod Cartridge* style but replaced
-    // Based on original structure but with new brand names & data.
     let finalText = "";
     let hasAnyItem = (kohsLines.length > 0 || fuselabLines.length > 0);
     
     if (!hasAnyItem) {
       finalText = "Tiada stok dimasukkan / semua 0";
     } else {
-      // Add Kohs / Syokbar header only if there are items
       if (kohsLines.length > 0) {
         finalText += "*Kohs / Syokbar E-Liquid*\n";
         finalText += kohsLines.join("\n");
       }
-      // Add Fuselab header if items exist, with spacing between sections
       if (fuselabLines.length > 0) {
-        if (kohsLines.length > 0) finalText += "\n\n";  // blank line separator
+        if (kohsLines.length > 0) finalText += "\n\n";
         finalText += "*Fuselab E-Liquid*\n";
         finalText += fuselabLines.join("\n");
       }
     }
     
-    // fallback trimming extra newlines at end
     finalText = finalText.trimEnd();
     
-    // Copy to clipboard
     navigator.clipboard.writeText(finalText).then(() => {
       const resultDiv = document.getElementById('result');
-      // display preview with nice formatting (preserve spaces)
       resultDiv.textContent = finalText;
       resultDiv.style.display = 'block';
       
-      // auto-hide after 8 seconds
       setTimeout(() => {
         resultDiv.style.display = 'none';
       }, 8000);
@@ -311,14 +304,10 @@
     });
   }
   
-  // Optional: add listener to allow enter key to trigger copy? Not necessary but nice.
-  // Also allow manual "0" clear but leave as is.
-  // For better mobile UX: number inputs can accept decimal? min=0 and step=1 ensures integer.
-  // Add step="1" to all inputs for better control
+  // Improve number input UX
   document.querySelectorAll('input[type="number"]').forEach(inp => {
     inp.setAttribute('step', '1');
     inp.setAttribute('inputmode', 'numeric');
-    // optional: prevent negative by min already set
     inp.addEventListener('blur', function() {
       let val = parseInt(this.value, 10);
       if (isNaN(val)) {
