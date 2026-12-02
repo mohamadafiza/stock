@@ -51,6 +51,11 @@
       transition: all 0.1s ease;
     }
 
+    /* jarak khas untuk section battery */
+    .battery-card {
+      margin-top: 36px;
+    }
+
     .group-title {
       font-size: 1.35rem;
       font-weight: 700;
@@ -69,6 +74,11 @@
     .ice-title {
       border-left-color: #3a86b0;
       color: #1f5e7e;
+    }
+
+    .battery-title {
+      border-left-color: #c08a1e;
+      color: #8a6110;
     }
 
     /* item row */
@@ -201,6 +211,12 @@
     <div id="ice-list"></div>
   </div>
 
+  <!-- BATTERY GROUP (berjarak, asing) -->
+  <div class="group-card battery-card">
+    <div class="group-title battery-title">🔋 Swap Battery</div>
+    <div id="battery-list"></div>
+  </div>
+
   <div class="copy-area">
     <button onclick="copyToClipboard()">📋 Copy Stok ke Clipboard</button>
     <div id="result"></div>
@@ -209,13 +225,12 @@
 </div>
 
 <script>
-  // ======================= DATA BARU (mengikut permintaan) =======================
-  // Sweet Cartridge list (mengikut turutan yang diberi)
+  // ======================= DATA =======================
   const sweetFlavors = [
     "Caramel Popcorn",
     "Strawberry Watermelon",
     "Strawberry Kiwi",
-    "Strawberry Mix Berries",
+    "Mix Berries",
     "Strawberry Milk",
     "Sweet Pineapple",
     "Strawberry Ice Cream",
@@ -229,10 +244,14 @@
     "Solero Ice Cream",
     "Apple Lychee",
     "Orange Mango Guava",
-    "Strawberry Peach"
+    "Strawberry Peach",
+    "Mango Blackcurrant",
+    "Blackcurrant Kiwi",
+    "Strawberry Blackcurrant",
+    "Energy Drink",
+    "Strawberry Bubblegum"
   ];
 
-  // Ice Cartridge list
   const iceFlavors = [
     "Longjing Tea",
     "Mineral Water",
@@ -244,98 +263,92 @@
     "Grape Tie Guan Yin"
   ];
 
-  // fungsi untuk membina senarai item + input dinamik (supaya mudah dikendalikan)
+  // Senarai battery — boleh tambah/tukar mengikut keperluan
+  const batteryFlavors = [
+    "Battery"
+  ];
+
   function buildList(containerId, flavorsArray, groupPrefix) {
     const container = document.getElementById(containerId);
     if (!container) return;
     container.innerHTML = '';
-    flavorsArray.forEach((flavor, idx) => {
+    flavorsArray.forEach((flavor) => {
       const itemDiv = document.createElement('div');
       itemDiv.className = 'item';
-      
+
       const flavorSpan = document.createElement('div');
       flavorSpan.className = 'flavor';
       flavorSpan.textContent = flavor;
-      
+
       const inputNum = document.createElement('input');
       inputNum.type = 'number';
       inputNum.min = '0';
       inputNum.value = '0';
-      // simpan data-flavor dengan nama penuh, dan juga group untuk debugging (optional)
       inputNum.setAttribute('data-flavor', flavor);
       inputNum.setAttribute('data-group', groupPrefix);
-      // optional: step = 1
       inputNum.step = '1';
-      
+
       itemDiv.appendChild(flavorSpan);
       itemDiv.appendChild(inputNum);
       container.appendChild(itemDiv);
     });
   }
 
-  // bina kedua-dua senarai
   buildList('sweet-list', sweetFlavors, 'sweet');
   buildList('ice-list', iceFlavors, 'ice');
+  buildList('battery-list', batteryFlavors, 'battery');
 
-  // fungsi copy ke clipboard (gaya sama seperti contoh asal, tapi format *Swap Sweet Cartridge* + *Swap Ice Cartridge*)
   function copyToClipboard() {
-    // ambil semua input number dalam kedua-dua kumpulan
     const allInputs = document.querySelectorAll('input[type="number"]');
-    
-    // kita akan bina dua bahagian: Sweet Cartridge dan Ice Cartridge
     let sweetLines = [];
     let iceLines = [];
-    
-    // iterate setiap input
+    let batteryLines = [];
+
     allInputs.forEach(input => {
       const qty = input.value.trim();
       const flavor = input.getAttribute('data-flavor');
-      // validation: qty mesti bukan kosong, bukan 0, integer sah
+      const group = input.getAttribute('data-group');
+
       if (qty !== "" && qty !== "0" && !isNaN(qty) && Number(qty) > 0) {
-        // kena bezakan sama ada rasa tergolong dalam sweet atau ice?
-        // cara mudah: semak sama ada flavor dalam senarai sweetFlavors atau iceFlavors
-        if (sweetFlavors.includes(flavor)) {
-          sweetLines.push(`${flavor} - ${qty}`);
-        } else if (iceFlavors.includes(flavor)) {
-          iceLines.push(`${flavor} - ${qty}`);
-        } else {
-          // fallback (sepatutnya tak berlaku)
-          // tapi jika terjadi, masukkan dalam 'lain-lain' (optional)
-          // abaikan atau letak sekali
+        const line = `${flavor} - ${qty}`;
+        if (group === 'sweet') {
+          sweetLines.push(line);
+        } else if (group === 'ice') {
+          iceLines.push(line);
+        } else if (group === 'battery') {
+          batteryLines.push(line);
         }
       }
     });
-    
-    // bina teks akhir dengan format mengikut kehendak:
+
     let finalText = "";
-    let hasAnyStock = (sweetLines.length > 0 || iceLines.length > 0);
-    
+    let hasAnyStock = (sweetLines.length > 0 || iceLines.length > 0 || batteryLines.length > 0);
+
     if (!hasAnyStock) {
       finalText = "Tiada stok dimasukkan / semua 0";
     } else {
-      // jika ada sweet stock
       if (sweetLines.length > 0) {
         finalText += "*Swap Sweet Cartridge*\n";
         finalText += sweetLines.join('\n');
-        finalText += "\n\n";   // tambah dua baris baru untuk pisah (rapi)
+        finalText += "\n\n";
       }
-      // jika ada ice stock
       if (iceLines.length > 0) {
         finalText += "*Swap Ice Cartridge*\n";
         finalText += iceLines.join('\n');
-        // tak perlu newline tambahan di hujung, tapi ok
+        finalText += "\n\n";
       }
-      // trim newline yang berlebihan di hujung jika perlu
+      if (batteryLines.length > 0) {
+        finalText += "*Swap Battery*\n";
+        finalText += batteryLines.join('\n');
+        finalText += "\n\n";
+      }
       finalText = finalText.trimEnd();
     }
-    
-    // copy ke clipboard
+
     navigator.clipboard.writeText(finalText).then(() => {
       const resultDiv = document.getElementById('result');
-      // paparkan preview teks yang disalin
       resultDiv.textContent = finalText;
       resultDiv.style.display = 'block';
-      // auto hide selepas 7 saat
       setTimeout(() => {
         resultDiv.style.display = 'none';
       }, 7000);
@@ -344,11 +357,6 @@
       console.error(err);
     });
   }
-  
-  // optional: tambah event untuk 'Enter' atau lain-lain, tapi tidak diperlukan.
-  // Sedia ada juga fungsi untuk pastikan input tidak negatif melalui min=0
-  // Selesai.
 </script>
 </body>
 </html>
-```
