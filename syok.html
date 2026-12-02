@@ -21,6 +21,13 @@
       max-width: 500px;
       margin: 0 auto;
     }
+    .section-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #0066cc;
+      margin: 22px 0 10px 0;
+      padding-left: 4px;
+    }
     .item {
       display: flex;
       justify-content: space-between;
@@ -79,7 +86,9 @@
 <body>
 <div class="container">
   <h2>Stok Syokpod Cartridge</h2>
-  
+
+  <div class="section-title">Syokpod Cartridge</div>
+
   <div class="item"><div class="flavor">Banana Vanilla</div><input type="number" min="0" data-flavor="Banana Vanilla"></div>
   <div class="item"><div class="flavor">Blackcurrant Lychee (Rybena Lychee)</div><input type="number" min="0" data-flavor="Blackcurrant Lychee (Rybena Lychee)"></div>
   <div class="item"><div class="flavor">Cinnamon (Creme Brulee)</div><input type="number" min="0" data-flavor="Cinnamon (Creme Brulee)"></div>
@@ -98,8 +107,6 @@
   <div class="item"><div class="flavor">Mango Vanilla (Mango Mousse)</div><input type="number" min="0" data-flavor="Mango Vanilla (Mango Mousse)"></div>
   <div class="item"><div class="flavor">Peanut (Peanut Cheese)</div><input type="number" min="0" data-flavor="Peanut (Peanut Cheese)"></div>
   <div class="item"><div class="flavor">Pistachio Vanilla (Pistachio Ice Cream)</div><input type="number" min="0" data-flavor="Pistachio Vanilla (Pistachio Ice Cream)"></div>
-  <div class="item"><div class="flavor">Raspberry Peanut</div><input type="number" min="0" data-flavor="Raspberry Peanut"></div>
-  <div class="item"><div class="flavor">Sakura Mint</div><input type="number" min="0" data-flavor="Sakura Mint"></div>
   <div class="item"><div class="flavor">Shea Nut (Butter Cake)</div><input type="number" min="0" data-flavor="Shea Nut (Butter Cake)"></div>
   <div class="item"><div class="flavor">Soursop (Cultured Milk)</div><input type="number" min="0" data-flavor="Soursop (Cultured Milk)"></div>
   <div class="item"><div class="flavor">Vanilla Almond (Oat Milk)</div><input type="number" min="0" data-flavor="Vanilla Almond (Oat Milk)"></div>
@@ -112,6 +119,21 @@
   <div class="item"><div class="flavor">Vanilla Tobacco</div><input type="number" min="0" data-flavor="Vanilla Tobacco"></div>
   <div class="item"><div class="flavor">Teh</div><input type="number" min="0" data-flavor="Teh"></div>
   <div class="item"><div class="flavor">Jackfruit</div><input type="number" min="0" data-flavor="Jackfruit"></div>
+  <div class="item"><div class="flavor">Raspberry Peanut (Strawberry Hazelnut)</div><input type="number" min="0" data-flavor="Raspberry Peanut (Strawberry Hazelnut)"></div>
+  <div class="item"><div class="flavor">Mint (Redbull)</div><input type="number" min="0" data-flavor="Mint (Redbull)"></div>
+
+  <div class="section-title">Kohs Xero</div>
+
+  <div class="item"><div class="flavor">Grape</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Grape"></div>
+  <div class="item"><div class="flavor">Hazelnut</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Hazelnut"></div>
+  <div class="item"><div class="flavor">Jackfruit</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Jackfruit"></div>
+  <div class="item"><div class="flavor">Lychee</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Lychee"></div>
+  <div class="item"><div class="flavor">Mango</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Mango"></div>
+  <div class="item"><div class="flavor">Peach</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Peach"></div>
+  <div class="item"><div class="flavor">Pineapple</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Pineapple"></div>
+  <div class="item"><div class="flavor">Pistachio Vanilla</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Pistachio Vanilla"></div>
+  <div class="item"><div class="flavor">Strawberry</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Strawberry"></div>
+  <div class="item"><div class="flavor">Strawberry Vanilla</div><input type="number" min="0" data-brand="kohs-xero" data-flavor="Strawberry Vanilla"></div>
 
   <div class="copy-area">
     <button onclick="copyToClipboard()">Copy To Clipboard</button>
@@ -120,28 +142,58 @@
 </div>
 
 <script>
+// Helper: buang kurungan & isi dalamnya, trim
+function cleanFlavorName(name) {
+  return name.replace(/\s*\([^)]*\)/g, '').trim();
+}
+
 function copyToClipboard() {
   const inputs = document.querySelectorAll('input[type="number"]');
-  let text = "*Syokpod Cartridge*\n";
-  let hasItem = false;
+
+  let syokpodLines = [];
+  let kohsXeroLines = [];
+
   inputs.forEach(input => {
     const qty = input.value.trim();
-    const flavor = input.getAttribute('data-flavor');
-  
+    const rawFlavor = input.getAttribute('data-flavor');
+    const brand = input.getAttribute('data-brand'); // null untuk Syokpod
+
     if (qty !== "" && qty !== "0" && !isNaN(qty)) {
-      text += `${flavor} - ${qty}\n`;
-      hasItem = true;
+      const flavor = cleanFlavorName(rawFlavor);
+      const line = `${flavor} - ${qty}`;
+      if (brand === 'kohs-xero') {
+        kohsXeroLines.push(line);
+      } else {
+        syokpodLines.push(line);
+      }
     }
   });
+
+  let text = "";
+  let hasItem = false;
+
+  if (syokpodLines.length > 0) {
+    text += "*Syokpod Cartridge*\n";
+    text += syokpodLines.join("\n") + "\n\n";
+    hasItem = true;
+  }
+  if (kohsXeroLines.length > 0) {
+    text += "*Kohs Xero*\n";
+    text += kohsXeroLines.join("\n") + "\n";
+    hasItem = true;
+  }
+
   if (!hasItem) {
     text = "Tiada stok dimasukkan / semua 0";
+  } else {
+    text = text.trimEnd();
   }
-  // Copy ke clipboard
+
   navigator.clipboard.writeText(text).then(() => {
     const resultDiv = document.getElementById('result');
     resultDiv.textContent = text;
     resultDiv.style.display = 'block';
-  
+
     setTimeout(() => {
       resultDiv.style.display = 'none';
     }, 8000);
