@@ -107,27 +107,36 @@
 </div>
 
 <script>
+function cleanFlavorName(name) {
+  // Remove any parentheses and everything inside them, then trim extra spaces
+  return name.replace(/\s*\([^)]*\)/g, '').trim();
+}
+
 function copyToClipboard() {
   const inputs = document.querySelectorAll('input[type="number"]');
   let text = "*Boldpod Cartridge*\n";
   let hasItem = false;
+  
   inputs.forEach(input => {
     const qty = input.value.trim();
-    const flavor = input.getAttribute('data-flavor');
-   
+    const rawFlavor = input.getAttribute('data-flavor');
+    const flavor = cleanFlavorName(rawFlavor);
+    
     if (qty !== "" && qty !== "0" && !isNaN(qty)) {
       text += `${flavor} - ${qty}\n`;
       hasItem = true;
     }
   });
+  
   if (!hasItem) {
     text = "Tiada stok dimasukkan / semua 0";
   }
+  
   navigator.clipboard.writeText(text).then(() => {
     const resultDiv = document.getElementById('result');
     resultDiv.textContent = text;
     resultDiv.style.display = 'block';
-   
+    
     setTimeout(() => {
       resultDiv.style.display = 'none';
     }, 8000);
