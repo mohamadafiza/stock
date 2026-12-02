@@ -241,6 +241,11 @@
     "Apple Lychee"
   ];
 
+  // Helper: remove parentheses and everything inside, trim extra spaces
+  function cleanFlavorName(name) {
+    return name.replace(/\s*\([^)]*\)/g, '').trim();
+  }
+
   // Fungsi untuk membina UI item stok secara dinamik
   function buildStockUI() {
     const stockContainer = document.getElementById('flavorList');
@@ -262,7 +267,6 @@
       inputField.setAttribute('data-flavor', flavor);
       inputField.setAttribute('aria-label', `Stok untuk ${flavor}`);
       
-      // Optional: allow step 1, but keep integer default behavior
       inputField.step = '1';
       
       itemDiv.appendChild(flavorSpan);
@@ -271,18 +275,17 @@
     });
   }
 
-  // Fungsi utama: salin stok (hanya yang >0)
+  // Fungsi utama: salin stok (hanya yang >0), tanpa kurungan dalam nama flavor
   function copyStockToClipboard() {
-    // Dapatkan semua input yang wujud selepas UI dibina
     const allInputs = document.querySelectorAll('#flavorList input[type="number"]');
     let outputText = "*Marvik Flavor*\n";
     let hasNonZero = false;
     
-    // Kumpulan data untuk disusun (optional) ikut urutan asal
     for (let input of allInputs) {
-      const flavorName = input.getAttribute('data-flavor');
+      const rawFlavor = input.getAttribute('data-flavor');
+      const cleanFlavor = cleanFlavorName(rawFlavor);
       let rawValue = input.value.trim();
-      // parse integer, tolak nilai kosong atau bukan nombor
+      
       let qty = 0;
       if (rawValue !== "") {
         const parsed = parseInt(rawValue, 10);
@@ -291,25 +294,21 @@
         }
       }
       
-      // jika kuantiti lebih dari 0, tambah ke teks
       if (qty > 0) {
-        outputText += `${flavorName} - ${qty}\n`;
+        outputText += `${cleanFlavor} - ${qty}\n`;
         hasNonZero = true;
       }
     }
     
-    // jika tiada stok dimasukkan
     if (!hasNonZero) {
       outputText = "Tiada stok dimasukkan / semua 0";
     }
     
-    // salin ke clipboard
     navigator.clipboard.writeText(outputText).then(() => {
       const resultDiv = document.getElementById('result');
       resultDiv.textContent = outputText;
       resultDiv.style.display = 'block';
       
-      // Auto hide selepas 7 saat (lebih selesa)
       setTimeout(() => {
         resultDiv.style.display = 'none';
       }, 7000);
@@ -319,8 +318,7 @@
     });
   }
   
-  // Optional: tetapkan nilai default 0 untuk setiap input selepas render
-  // dan tambah event untuk elakkan nilai negatif (biar user taip - tapi kita normalize)
+  // Pastikan tiada nilai negatif
   function enforceNonNegative() {
     const container = document.getElementById('flavorList');
     if (!container) return;
@@ -334,7 +332,6 @@
         }
       }
     });
-    // juga semasa input blur untuk pastikan
     container.addEventListener('blur', (e) => {
       if (e.target && e.target.type === 'number') {
         let val = parseInt(e.target.value, 10);
@@ -346,11 +343,8 @@
   
   // init halaman
   function init() {
-    buildStockUI();        // hasilkan semua item berdasarkan senarai MARVIK_FLAVORS
-    enforceNonNegative(); // pastikan tiada nilai negatif
-    
-    // tambahan: tiny reset if needed - tapi user boleh taip terus
-    // set some dummy example? (semua 0 sudah okay)
+    buildStockUI();
+    enforceNonNegative();
   }
   
   init();
