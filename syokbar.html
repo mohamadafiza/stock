@@ -109,6 +109,8 @@
   <div class="item"><div class="flavor">Strawberry Lychee</div><input type="number" min="0" data-flavor="Strawberry Lychee"></div>
   <div class="item"><div class="flavor">Mango Peach</div><input type="number" min="0" data-flavor="Mango Peach"></div>
   <div class="item"><div class="flavor">Guava</div><input type="number" min="0" data-flavor="Guava"></div>
+  <div class="item"><div class="flavor">Mango Blackcurrant</div><input type="number" min="0" data-flavor="Mango Blackcurrant"></div>
+  <div class="item"><div class="flavor">Peach Grape</div><input type="number" min="0" data-flavor="Peach Grape"></div>
 
   <div class="category">⚡ Fuselab Flavors</div>
   <div class="item"><div class="flavor">Mango</div><input type="number" min="0" data-flavor="Mango"></div>
@@ -131,6 +133,7 @@
   <div class="item"><div class="flavor">Strawberry</div><input type="number" min="0" data-flavor="Strawberry"></div>
   <div class="item"><div class="flavor">Blackcurrant Vanilla</div><input type="number" min="0" data-flavor="Blackcurrant Vanilla"></div>
   <div class="item"><div class="flavor">Lemon Grapefruit</div><input type="number" min="0" data-flavor="Lemon Grapefruit"></div>
+  <div class="item"><div class="flavor">Kiwi Orange</div><input type="number" min="0" data-flavor="Kiwi Orange"></div>
   
   <div class="copy-area">
     <button onclick="copyToClipboard()">Copy To Clipboard</button>
@@ -139,18 +142,27 @@
 </div>
 
 <script>
+// Helper: ambil hanya nama sebelum slash "/" & buang kurungan
+function cleanFlavorName(name) {
+  // Ambil bahagian sebelum "/" jika ada (contoh "Starfruit / Calamansi" -> "Starfruit")
+  let base = name.split('/')[0].trim();
+  // Buang kurungan & isi dalamnya
+  return base.replace(/\s*\([^)]*\)/g, '').trim();
+}
+
 function copyToClipboard() {
   const inputs = document.querySelectorAll('input[type="number"]');
-  const totalKohs = 18; // 15 original + 3 new
+  const totalKohs = 20; // 15 original + 3 new + 2 tambahan
   let text = "*Kohs / Syokbar Flavors*\n";
   let hasItem = false;
   
-  // Kohs/Syokbar items (first 18 items)
+  // Kohs/Syokbar items (first 20 items)
   const kohsInputs = Array.from(inputs).slice(0, totalKohs);
   for (let input of kohsInputs) {
     const qty = input.value.trim();
-    const flavor = input.getAttribute('data-flavor');
+    const rawFlavor = input.getAttribute('data-flavor');
     if (qty !== "" && qty !== "0" && !isNaN(qty) && Number(qty) > 0) {
+      const flavor = cleanFlavorName(rawFlavor);
       text += `${flavor} - ${qty}\n`;
       hasItem = true;
     }
@@ -161,8 +173,9 @@ function copyToClipboard() {
   const fuselabInputs = Array.from(inputs).slice(totalKohs);
   for (let input of fuselabInputs) {
     const qty = input.value.trim();
-    const flavor = input.getAttribute('data-flavor');
+    const rawFlavor = input.getAttribute('data-flavor');
     if (qty !== "" && qty !== "0" && !isNaN(qty) && Number(qty) > 0) {
+      const flavor = cleanFlavorName(rawFlavor);
       text += `${flavor} - ${qty}\n`;
       hasItem = true;
     }
