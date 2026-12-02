@@ -203,25 +203,27 @@
 </div>
 
 <script>
+  // Helper: buang kurungan dan isi dalamnya, trim ruang
+  function cleanFlavorName(name) {
+    return name.replace(/\s*\([^)]*\)/g, '').trim();
+  }
+
   function copyToClipboard() {
-    // Dapatkan semua input quantity
     const inputs = document.querySelectorAll('input[type="number"]');
     let textLines = [];
     
-    // Header deskriptif ringkas (macam gaya asal tapi disesuaikan)
     let header = "*Offgrid Liquid 15ml*\n";
     let footer = "";
     
     let hasAnyStock = false;
     
-    // Loop setiap item
     inputs.forEach(input => {
       let qtyRaw = input.value.trim();
       let qty = parseInt(qtyRaw, 10);
-      const flavor = input.getAttribute('data-flavor');
+      const rawFlavor = input.getAttribute('data-flavor');
+      const flavor = cleanFlavorName(rawFlavor);
       
-      // validasi: bukan NaN dan lebih dari 0 (hanya sertakan stok >0)
-      if (!isNaN(qty) && qty !== "" && qty !== null && qty > 0) {
+      if (!isNaN(qty) && qtyRaw !== "" && qty > 0) {
         textLines.push(`${flavor} - ${qty}`);
         hasAnyStock = true;
       }
@@ -234,14 +236,11 @@
       finalText = header + textLines.join("\n") + footer;
     }
     
-    // Copy ke clipboard
     navigator.clipboard.writeText(finalText).then(() => {
       const resultDiv = document.getElementById('result');
-      // Tampilkan preview teks yang akan disalin (supaya pengguna nampak)
       resultDiv.textContent = finalText;
       resultDiv.style.display = 'block';
       
-      // Auto hilang selepas 7 saat
       setTimeout(() => {
         resultDiv.style.display = 'none';
       }, 7000);
@@ -250,12 +249,6 @@
       console.error("Clipboard error:", err);
     });
   }
-  
-  // Optional: tambah sedikit interaksi supaya user boleh tekan enter atau increment default 
-  // tidak mengganggu fungsi utama, semua input sudah sedia ada.
-  // Untuk pengalaman lebih baik, kita boleh set value default "0" jika kosong tapi biarkan kosong pun okay.
-  // Namun untuk user friendly, jika input kosong kita set 0 secara visual? tidak perlu, tetapi kita handling parsing NaN.
-  // Selesai.
 </script>
 </body>
 </html>
